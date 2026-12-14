@@ -10,7 +10,7 @@ import javax.crypto.KeyGenerator
 import javax.crypto.SecretKey
 import javax.crypto.spec.GCMParameterSpec
 
-/** Clé API chiffrée en AES-GCM avec une clé non exportable de l'Android Keystore. */
+/** API key encrypted with AES-GCM using a non-exportable Android Keystore key. */
 class SecureStore(ctx: Context) {
     private val prefs = ctx.getSharedPreferences("nextmanager", Context.MODE_PRIVATE)
 

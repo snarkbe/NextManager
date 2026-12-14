@@ -15,7 +15,7 @@ import java.time.OffsetDateTime
 import java.util.concurrent.TimeUnit
 
 data class Profile(val id: String, val name: String, val fingerprint: String? = null) {
-    /** test.nextdns.io renvoie le fingerprint du profil, pas son id. */
+    /** test.nextdns.io returns the profile fingerprint, not its id. */
     fun matches(testProfile: String?) = testProfile != null && (testProfile == id || testProfile == fingerprint)
 }
 data class ListEntry(val id: String, val active: Boolean)
@@ -65,7 +65,7 @@ private fun errorText(code: String?) = when (code) {
     else -> null
 }
 
-/** Client de l'API officielle NextDNS (https://nextdns.github.io/api/). */
+/** Client for the official NextDNS API (https://docs.nextdns.io/). */
 class NextDnsApi(private val apiKey: String) {
 
     private suspend fun call(method: String, url: HttpUrl, body: JSONObject? = null): JSONObject =
@@ -112,7 +112,7 @@ class NextDnsApi(private val apiKey: String) {
         )
     }
 
-    /** kind = "allowlist" ou "denylist". */
+    /** kind = "allowlist" or "denylist". */
     suspend fun list(profile: String, kind: String): List<ListEntry> =
         call("GET", url("profiles", profile, kind)).optJSONArray("data").objects().map {
             ListEntry(it.getString("id"), it.optBoolean("active", true))
@@ -130,10 +130,10 @@ class NextDnsApi(private val apiKey: String) {
         call("DELETE", url("profiles", profile, kind, domain))
     }
 
-    /** Profil brut (security, privacy, parentalControl, settings…) pour l'écran Réglages. */
+    /** Raw profile (security, privacy, parentalControl, settings…) for the Settings screen. */
     suspend fun profileJson(id: String): JSONObject = call("GET", url("profiles", id)).getJSONObject("data")
 
-    /** PATCH partiel : seuls les champs présents dans [body] sont modifiés. */
+    /** Partial PATCH: only the fields present in [body] change. */
     suspend fun patchProfile(id: String, body: JSONObject) {
         call("PATCH", url("profiles", id), body)
     }
@@ -150,7 +150,7 @@ class NextDnsApi(private val apiKey: String) {
         call("DELETE", url(*path.toTypedArray()))
     }
 
-    /** Catalogue global : kind = "blocklists" ou "natives". */
+    /** Global catalog: kind = "blocklists" or "natives". */
     suspend fun catalog(kind: String): List<Option> =
         call("GET", url("privacy", kind)).optJSONArray("data").objects().map {
             val id = it.getString("id")
@@ -166,7 +166,7 @@ class NextDnsApi(private val apiKey: String) {
         call("POST", url("profiles", profile, "rewrites"), JSONObject().put("name", name).put("content", content))
     }
 
-    /** Efface tous les logs et les statistiques dérivées. Irréversible. */
+    /** Deletes all logs and the analytics derived from them. Irreversible. */
     suspend fun clearLogs(profile: String) {
         call("DELETE", url("profiles", profile, "logs"))
     }
@@ -178,7 +178,7 @@ class NextDnsApi(private val apiKey: String) {
                 Device(id, it.str("name") ?: if (id == UNIDENTIFIED) str(R.string.unidentified_devices) else id)
             }
 
-    /** Nombre de requêtes par statut (default, blocked, allowed…) sur les dernières 24 h. */
+    /** Query count per status (default, blocked, allowed…) over the last 24 h. */
     suspend fun statusCounts(profile: String): Map<String, Long> =
         call("GET", url("profiles", profile, "analytics", "status", query = mapOf("from" to "-1d")))
             .optJSONArray("data").objects().associate { it.getString("status") to it.optLong("queries") }
@@ -210,8 +210,8 @@ class NextDnsApi(private val apiKey: String) {
         const val UNIDENTIFIED = "__UNIDENTIFIED__"
 
         /**
-         * Interroge test.nextdns.io via le DNS du système : dit si CET appareil passe par NextDNS.
-         * Sous-domaine aléatoire pour éviter le cache DNS (test.nextdns.io seul renvoie une page HTML).
+         * Queries test.nextdns.io through the system DNS: tells whether THIS device uses NextDNS.
+         * Random subdomain to bypass the DNS cache (bare test.nextdns.io returns an HTML page).
          */
         suspend fun testDevice(): DeviceTest = withContext(Dispatchers.IO) {
             val sub = (1..20).map { "abcdefghijklmnopqrstuvwxyz0123456789".random() }.joinToString("")
@@ -229,7 +229,7 @@ class NextDnsApi(private val apiKey: String) {
             }
         }
 
-        /** Lie l'IP publique actuelle de ce téléphone au profil. */
+        /** Links this phone's current public IP to the profile. */
         suspend fun linkIp(profile: String, token: String): String = withContext(Dispatchers.IO) {
             val req = Request.Builder().url("https://link-ip.nextdns.io/$profile/$token").build()
             http.newCall(req).execute().use { r ->

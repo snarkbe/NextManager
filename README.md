@@ -1,21 +1,23 @@
 # NextManager
 
-Client Android natif (Kotlin, Jetpack Compose) pour NextDNS, basé sur l'API officielle (https://docs.nextdns.io/).
+Native Android client for [NextDNS](https://nextdns.io) (Kotlin, Jetpack Compose, Material 3), built on the official API (https://docs.nextdns.io/).
 
-## Connexion
-Clé API (my.nextdns.io → Compte → API), stockée chiffrée via l'Android Keystore. Pas de login email/mot de passe : l'API ne le prend pas en charge officiellement.
+## Sign-in
+With an API key (my.nextdns.io → Account → API), encrypted on the device with the Android Keystore. There is no email/password login: the API does not officially support it.
 
-## Écrans
-- **Statut** : NextDNS actif ou non sur ce téléphone (test.nextdns.io + DNS privé Android), profil utilisé, statistiques sur 24 h, liste des profils, points de terminaison (DoT, DoH, IPv6, IP liée) et guides de configuration par plateforme.
-- **Listes** : allowlist et denylist (ajout, activation/désactivation, suppression), rewrites.
-- **Logs** : filtres par statut (bloqués, autorisés…), par appareil, recherche, mode « En direct », chargement continu. Toucher une entrée pour l'autoriser ou la bloquer.
-- **Réglages** : sécurité, confidentialité (listes de blocage, traqueurs natifs), contrôle parental (services, catégories), paramètres (logs, conservation, page de blocage, performance), renommage, effacement des logs.
+## Screens
+- **Status**: whether NextDNS protects this phone (test.nextdns.io + Android Private DNS), profile in use, 24-hour stats, profile list, endpoints (DoT, DoH, IPv6, linked IP) and per-platform setup guides.
+- **Lists**: allowlist and denylist (add, enable/disable, delete), rewrites.
+- **Logs**: filters by status (blocked, allowed…) and by device, search, live mode, infinite scroll. Tap an entry to allow or block it.
+- **Settings**: security, privacy (blocklists, native tracking), parental control (services, categories), logs (retention), block page, performance, profile rename, log clearing.
+
+Light and dark themes, optional wallpaper colors (Android 12+).
 
 ## Build
 ```
 gradlew assembleDebug
 ```
-`local.properties` pointe vers le SDK (`sdk.dir`). APK : `app/build/outputs/apk/debug/app-debug.apk`.
+`local.properties` must point to the Android SDK (`sdk.dir`). APK: `app/build/outputs/apk/debug/app-debug.apk`.
 
-## Langues
-Textes dans `app/src/main/res/values/strings.xml` (anglais, par défaut) et `values-fr/strings.xml`. Ajouter une langue : copier ce fichier dans `values-xx/`, traduire, recompiler ; elle apparaît d'elle-même dans le menu de l'app et dans les réglages Android (Android 13+).
+## Languages
+UI text lives in `app/src/main/res/values/strings.xml` (English, default) and `values-fr/strings.xml` (French). To add a language, copy that file into `values-xx/`, translate it and rebuild: it shows up in the in-app language menu and in Android's per-app language settings (Android 13+) with no code change.
