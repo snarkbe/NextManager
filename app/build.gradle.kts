@@ -14,10 +14,27 @@ android {
         versionCode = 1
         versionName = "1.0"
     }
+    // Release signing comes from ~/.gradle/gradle.properties (never committed).
+    // Without those properties the release build is produced unsigned.
+    val storeFile = providers.gradleProperty("NEXTMANAGER_STORE_FILE").orNull
+    signingConfigs {
+        if (storeFile != null) create("release") {
+            this.storeFile = file(storeFile)
+            storePassword = providers.gradleProperty("NEXTMANAGER_STORE_PASSWORD").get()
+            keyAlias = providers.gradleProperty("NEXTMANAGER_KEY_ALIAS").get()
+            keyPassword = providers.gradleProperty("NEXTMANAGER_KEY_PASSWORD").get()
+        }
+    }
     buildTypes {
+        debug {
+            // Lets debug and release builds live side by side on the same phone.
+            applicationIdSuffix = ".debug"
+        }
         release {
             isMinifyEnabled = true
+            isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"))
+            signingConfig = signingConfigs.findByName("release")
         }
     }
     compileOptions {
