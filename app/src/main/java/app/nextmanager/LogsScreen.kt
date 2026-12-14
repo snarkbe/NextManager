@@ -58,14 +58,14 @@ private fun statusStyle(s: String): StatusStyle {
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun LogsScreen(api: NextDnsApi, pid: String) {
+fun LogsScreen(api: NextDnsApi, pid: String, query: LogQuery? = null, onQueryUsed: () -> Unit = {}) {
     val ctx = LocalContext.current
     val scope = rememberCoroutineScope()
     val cs = MaterialTheme.colorScheme
-    var status by rememberSaveable { mutableStateOf<String?>(null) }
-    var device by rememberSaveable(pid) { mutableStateOf<String?>(null) }
-    var searchInput by rememberSaveable { mutableStateOf("") }
-    var search by rememberSaveable { mutableStateOf("") }
+    var status by rememberSaveable { mutableStateOf(query?.status) }
+    var device by rememberSaveable(pid) { mutableStateOf(query?.device) }
+    var searchInput by rememberSaveable { mutableStateOf(query?.search.orEmpty()) }
+    var search by rememberSaveable { mutableStateOf(query?.search.orEmpty()) }
     var live by rememberSaveable { mutableStateOf(false) }
     var reload by remember { mutableIntStateOf(0) }
     var devices by remember(pid) { mutableStateOf<List<Device>>(emptyList()) }
@@ -75,6 +75,7 @@ fun LogsScreen(api: NextDnsApi, pid: String) {
     var err by remember { mutableStateOf<String?>(null) }
     var selected by remember { mutableStateOf<LogEntry?>(null) }
 
+    LaunchedEffect(Unit) { onQueryUsed() }
     LaunchedEffect(pid) { devices = guard({}) { api.devices(pid) }.orEmpty() }
 
     // First page; in Live mode, reloaded every 5 s.
@@ -250,7 +251,7 @@ private fun Detail(icon: ImageVector, label: String, value: String) {
 }
 
 @Composable
-private fun DeviceFilter(devices: List<Device>, selected: String?, onSelect: (String?) -> Unit) {
+fun DeviceFilter(devices: List<Device>, selected: String?, onSelect: (String?) -> Unit) {
     var open by remember { mutableStateOf(false) }
     Box {
         FilterChip(

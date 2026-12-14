@@ -58,18 +58,8 @@ fun StatusScreen(vm: AppVm, api: NextDnsApi, pid: String) {
         item {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text(stringResource(R.string.last_24_hours), style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                val c = counts
-                val total = c?.values?.sum() ?: 0
-                val blocked = c?.get("blocked") ?: 0
+                CountTiles(counts)
                 val cs = MaterialTheme.colorScheme
-                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    StatTile(stringResource(R.string.queries), if (c == null) "…" else "%,d".format(total), Icons.Rounded.BarChart,
-                        cs.primaryContainer, cs.onPrimaryContainer, Modifier.weight(1f))
-                    StatTile(stringResource(R.string.stat_blocked), if (c == null) "…" else "%,d".format(blocked), Icons.Rounded.Block,
-                        cs.errorContainer, cs.onErrorContainer, Modifier.weight(1f))
-                    StatTile(stringResource(R.string.block_rate), if (c == null || total == 0L) "–" else "${blocked * 100 / total} %", Icons.Rounded.Insights,
-                        cs.tertiaryContainer, cs.onTertiaryContainer, Modifier.weight(1f))
-                }
                 if (detail?.logsEnabled == false) {
                     Pill(stringResource(R.string.logs_are_disabled_for_this_profile), cs.secondaryContainer, cs.onSecondaryContainer, Icons.Rounded.Info)
                 }

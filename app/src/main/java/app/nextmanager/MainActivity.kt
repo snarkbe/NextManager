@@ -123,6 +123,7 @@ class AppVm(app: Application) : AndroidViewModel(app) {
 
 enum class Screen(@StringRes val label: Int, val icon: ImageVector) {
     Status(R.string.tab_status, Icons.Rounded.Shield),
+    Analytics(R.string.tab_analytics, Icons.Rounded.QueryStats),
     Lists(R.string.tab_lists, Icons.Rounded.Checklist),
     Logs(R.string.tab_logs, Icons.AutoMirrored.Rounded.ManageSearch),
     Settings(R.string.tab_settings, Icons.Rounded.Tune)
@@ -134,6 +135,7 @@ fun App(vm: AppVm) {
     val api = vm.api ?: return LoginScreen(vm)
     var screen by rememberSaveable { mutableStateOf(Screen.Status) }
     var confirmLogout by remember { mutableStateOf(false) }
+    var logQuery by remember { mutableStateOf<LogQuery?>(null) }
 
     Scaffold(
         containerColor = MaterialTheme.colorScheme.surface,
@@ -173,7 +175,8 @@ fun App(vm: AppVm) {
             } else when (screen) {
                 Screen.Status -> StatusScreen(vm, api, pid)
                 Screen.Lists -> ListsScreen(api, pid)
-                Screen.Logs -> LogsScreen(api, pid)
+                Screen.Analytics -> AnalyticsScreen(api, pid) { logQuery = it; screen = Screen.Logs }
+                Screen.Logs -> LogsScreen(api, pid, logQuery) { logQuery = null }
                 Screen.Settings -> SettingsScreen(vm, api, pid)
             }
         }

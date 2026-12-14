@@ -4,6 +4,8 @@ import androidx.compose.ui.res.stringResource
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
+import android.icu.text.CompactDecimalFormat
+import java.util.Locale
 import android.content.Intent
 import android.os.Build
 import android.provider.Settings
@@ -17,7 +19,10 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.BarChart
+import androidx.compose.material.icons.rounded.Block
 import androidx.compose.material.icons.rounded.ContentCopy
+import androidx.compose.material.icons.rounded.Insights
 import androidx.compose.material.icons.rounded.ErrorOutline
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
@@ -192,3 +197,26 @@ fun toast(ctx: Context, msg: String) = Toast.makeText(ctx, msg, Toast.LENGTH_SHO
 fun openNetworkSettings(ctx: Context) {
     runCatching { ctx.startActivity(Intent(Settings.ACTION_WIRELESS_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
 }
+
+/** Query, blocked and block-rate tiles from per-status counts (null while loading). */
+@Composable
+fun CountTiles(counts: Map<String, Long>?) {
+    val total = counts?.values?.sum() ?: 0
+    val blocked = counts?.get("blocked") ?: 0
+    val cs = MaterialTheme.colorScheme
+    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        StatTile(stringResource(R.string.queries), if (counts == null) "…" else count(total), Icons.Rounded.BarChart,
+            cs.primaryContainer, cs.onPrimaryContainer, Modifier.weight(1f))
+        StatTile(stringResource(R.string.stat_blocked), if (counts == null) "…" else count(blocked), Icons.Rounded.Block,
+            cs.errorContainer, cs.onErrorContainer, Modifier.weight(1f))
+        StatTile(stringResource(R.string.block_rate), if (counts == null || total == 0L) "–" else "${blocked * 100 / total} %", Icons.Rounded.Insights,
+            cs.tertiaryContainer, cs.onTertiaryContainer, Modifier.weight(1f))
+    }
+}
+
+/** Short localized form: 1.2K, 233K, 3.4M. */
+fun compact(v: Long): String =
+    CompactDecimalFormat.getInstance(Locale.getDefault(), CompactDecimalFormat.CompactStyle.SHORT).format(v)
+
+/** Full number while it fits a tile, compact beyond. */
+private fun count(v: Long): String = if (v >= 100_000) compact(v) else "%,d".format(v)

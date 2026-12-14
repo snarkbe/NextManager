@@ -24,6 +24,13 @@ private val LightStatus = StatusColors(Color(0xFF1B6D35), Color(0xFFB7F1C4), Col
 private val DarkStatus = StatusColors(Color(0xFF8CD79E), Color(0xFF0B5228), Color(0xFFA8F4B9))
 val LocalStatusColors = staticCompositionLocalOf { LightStatus }
 
+/** Chart series colors; dark values are their own steps, checked for contrast and color-blind separation. */
+data class ChartColors(val total: Color, val blocked: Color)
+
+private val LightChart = ChartColors(Color(0xFF2A5BC0), Color(0xFFBA1A1A))
+private val DarkChart = ChartColors(Color(0xFF5B86E5), Color(0xFFE8604F))
+val LocalChartColors = staticCompositionLocalOf { LightChart }
+
 // Tonal palette generated around the brand blue #1E63E9.
 private val LightScheme = lightColorScheme(
     primary = Color(0xFF2A5BC0),
@@ -117,7 +124,10 @@ fun AppTheme(mode: Int, dynamic: Boolean, content: @Composable () -> Unit) {
         (ctx as? ComponentActivity)?.enableEdgeToEdge(style, style)
         onDispose {}
     }
-    CompositionLocalProvider(LocalStatusColors provides if (dark) DarkStatus else LightStatus) {
+    CompositionLocalProvider(
+        LocalStatusColors provides if (dark) DarkStatus else LightStatus,
+        LocalChartColors provides if (dark) DarkChart else LightChart,
+    ) {
         MaterialTheme(colorScheme = scheme, shapes = AppShapes, content = content)
     }
 }

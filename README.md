@@ -7,6 +7,7 @@ With an API key (my.nextdns.io → Account → API), encrypted on the device wit
 
 ## Screens
 - **Status**: whether NextDNS protects this phone (test.nextdns.io + Android Private DNS), profile in use, 24-hour stats, profile list, endpoints (DoT, DoH, IPv6, linked IP) and per-platform setup guides.
+- **Analytics**: queries and blocked queries over time (24 h, 7 days, 30 days, 3 months, per device), top domains, top blocked domains, block reasons, devices, destination countries, protocols. Tap a domain to open its logs.
 - **Lists**: allowlist and denylist (add, enable/disable, delete), rewrites.
 - **Logs**: filters by status (blocked, allowed…) and by device, search, live mode, infinite scroll. Tap an entry to allow or block it.
 - **Settings**: security, privacy (blocklists, native tracking), parental control (services, categories), logs (retention), block page, performance, profile rename, log clearing.

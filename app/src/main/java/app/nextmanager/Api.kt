@@ -40,6 +40,8 @@ data class LogEntry(
 )
 data class Rewrite(val id: String, val name: String, val type: String?, val content: String)
 data class Option(val id: String, val name: String)
+data class Ranked(val key: String, val label: String, val queries: Long)
+data class Series(val times: List<java.time.Instant>, val total: List<Long>, val blocked: List<Long>)
 data class LogPage(val entries: List<LogEntry>, val cursor: String?)
 data class DeviceTest(
     val usingNextDns: Boolean,
@@ -171,6 +173,32 @@ class NextDnsApi(private val apiKey: String) {
         call("DELETE", url("profiles", profile, "logs"))
     }
 
+    /** Total and blocked queries per time bucket ([interval] like "1h", "1d"). */
+    suspend fun series(profile: String, from: String, interval: String, device: String?): Series {
+        val o = call("GET", url("profiles", profile, "analytics", "status;series",
+            query = mapOf("from" to from, "interval" to interval, "device" to device)))
+        val times = o.optJSONObject("meta")?.optJSONObject("series")?.optJSONArray("times").strings()
+        val total = LongArray(times.size)
+        val blocked = LongArray(times.size)
+        o.optJSONArray("data").objects().forEach { row ->
+            val q = row.optJSONArray("queries") ?: return@forEach
+            for (i in 0 until minOf(times.size, q.length())) {
+                total[i] += q.optLong(i)
+                if (row.optString("status") == "blocked") blocked[i] += q.optLong(i)
+            }
+        }
+        return Series(times.map(java.time.Instant::parse), total.toList(), blocked.toList())
+    }
+
+    /** Top rows of an analytics breakdown: domains, reasons, devices, destinations, protocols… */
+    suspend fun top(profile: String, kind: String, from: String, device: String?, params: Map<String, String>): List<Ranked> =
+        call("GET", url("profiles", profile, "analytics", kind,
+            query = mapOf("from" to from, "device" to device, "limit" to "10") + params))
+            .optJSONArray("data").objects().map {
+                val key = it.str("domain") ?: it.str("id") ?: it.str("code") ?: it.str("protocol") ?: ""
+                Ranked(key, it.str("name") ?: key, it.optLong("queries"))
+            }
+
     suspend fun devices(profile: String): List<Device> =
         call("GET", url("profiles", profile, "analytics", "devices", query = mapOf("from" to "-30d", "limit" to "500")))
             .optJSONArray("data").objects().map {
@@ -179,8 +207,8 @@ class NextDnsApi(private val apiKey: String) {
             }
 
     /** Query count per status (default, blocked, allowed…) over the last 24 h. */
-    suspend fun statusCounts(profile: String): Map<String, Long> =
-        call("GET", url("profiles", profile, "analytics", "status", query = mapOf("from" to "-1d")))
+    suspend fun statusCounts(profile: String, from: String = "-1d", device: String? = null): Map<String, Long> =
+        call("GET", url("profiles", profile, "analytics", "status", query = mapOf("from" to from, "device" to device)))
             .optJSONArray("data").objects().associate { it.getString("status") to it.optLong("queries") }
 
     suspend fun logs(profile: String, status: String?, device: String?, search: String?, cursor: String?): LogPage {
