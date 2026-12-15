@@ -19,7 +19,7 @@
     <string name="block">Bloquer</string>
     <string name="block_a_domain">Bloquer un domaine</string>
     <string name="block_page_and_performance">Page de blocage et performance</string>
-    <string name="block_rate">% bloqué</string>
+    <string name="block_rate">Blocage</string>
     <string name="block_reasons">Bloqué par</string>
     <string name="blocklists">Listes de blocage</string>
     <string name="browser">Navigateur</string>
