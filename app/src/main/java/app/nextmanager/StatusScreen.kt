@@ -324,6 +324,7 @@ private fun GuideItem(g: Guide, index: Int, size: Int) {
 }
 
 private fun privateDnsInfo(ctx: Context): String {
+    if (BuildConfig.DEBUG && Demo.on) return "${Demo.PROFILE}.dns.nextdns.io (${ctx.getString(R.string.private_dns_active)})"
     val cm = ctx.getSystemService(ConnectivityManager::class.java)
     val lp = cm.getLinkProperties(cm.activeNetwork) ?: return ctx.getString(R.string.no_network)
     val host = lp.privateDnsServerName

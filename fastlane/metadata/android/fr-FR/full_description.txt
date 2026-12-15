@@ -1,0 +1,17 @@
+NextManager gère vos profils NextDNS depuis votre téléphone, via l'API officielle de NextDNS.
+
+<b>Écrans</b>
+<ul>
+<li><b>État</b> : NextDNS protège-t-il ce téléphone (test.nextdns.io et DNS privé Android), statistiques sur 24 h, profils, points d'accès (DoT, DoH, IPv6, IP liée) et guides de configuration.</li>
+<li><b>Statistiques</b> : requêtes et requêtes bloquées dans le temps, par appareil, domaines principaux, motifs de blocage, appareils, pays de destination et protocoles.</li>
+<li><b>Listes</b> : liste d'autorisation, liste de blocage et réécritures.</li>
+<li><b>Journaux</b> : filtres par statut et par appareil, recherche, mode direct. Touchez une entrée pour autoriser ou bloquer son domaine.</li>
+<li><b>Réglages</b> : sécurité, confidentialité (listes de blocage, pistage natif), contrôle parental, journaux, page de blocage et performances.</li>
+</ul>
+
+<b>Confidentialité</b>
+Vous vous connectez avec votre clé API NextDNS (my.nextdns.io → Account → API). Elle est chiffrée sur l'appareil avec l'Android Keystore et n'est envoyée qu'à api.nextdns.io. Aucun traqueur, aucune statistique d'usage, aucun autre serveur.
+
+Thèmes clair et sombre, couleurs du fond d'écran sur Android 12+, anglais et français.
+
+NextManager est un projet indépendant, ni affilié à NextDNS Inc. ni approuvé par elle.

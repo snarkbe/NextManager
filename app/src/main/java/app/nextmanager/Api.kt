@@ -54,7 +54,8 @@ data class DeviceTest(
 
 class ApiException(message: String) : Exception(message)
 
-private val http = OkHttpClient.Builder().callTimeout(30, TimeUnit.SECONDS).build()
+private val http = OkHttpClient.Builder().callTimeout(30, TimeUnit.SECONDS)
+    .apply { if (BuildConfig.DEBUG) addInterceptor(Demo.interceptor) }.build()
 private val JSON = "application/json".toMediaType()
 private const val BASE = "https://api.nextdns.io"
 private fun errorText(code: String?) = when (code) {
@@ -69,6 +70,7 @@ private fun errorText(code: String?) = when (code) {
 
 /** Client for the official NextDNS API (https://docs.nextdns.io/). */
 class NextDnsApi(private val apiKey: String) {
+    init { if (BuildConfig.DEBUG) Demo.on = apiKey == Demo.KEY }
 
     private suspend fun call(method: String, url: HttpUrl, body: JSONObject? = null): JSONObject =
         withContext(Dispatchers.IO) {

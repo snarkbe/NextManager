@@ -1,0 +1,1 @@
+Unofficial NextDNS client: status, analytics, logs, lists and profile settings.

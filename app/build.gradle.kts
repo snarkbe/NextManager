@@ -41,7 +41,15 @@ android {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
-    buildFeatures { compose = true }
+    buildFeatures {
+        compose = true
+        buildConfig = true
+    }
+    // F-Droid and IzzyOnDroid reject the Google-encrypted dependency blob in the APK signing block.
+    dependenciesInfo {
+        includeInApk = false
+        includeInBundle = false
+    }
     // Locale list from the res/values-xx folders → per-app language in Android settings.
     androidResources { generateLocaleConfig = true }
 }
